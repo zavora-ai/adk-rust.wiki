@@ -427,12 +427,12 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
 
 Now that you have your first agent running, explore these topics:
 
-- [LlmAgent Configuration](agents/llm-agent) - All configuration options
-- [Function Tools](tools/function-tools) - Create custom tools
-- [Workflow Agents](agents/workflow-agents) - Build multi-step pipelines
-- [Sessions](sessions/sessions) - Manage conversation state
-- [Callbacks](callbacks/callbacks) - Customize agent behavior
+- [LlmAgent Configuration](agents/llm-agent.md) - All configuration options
+- [Function Tools](tools/function-tools.md) - Create custom tools
+- [Workflow Agents](agents/workflow-agents.md) - Build multi-step pipelines
+- [Sessions](sessions/sessions.md) - Manage conversation state
+- [Callbacks](callbacks/callbacks.md) - Customize agent behavior
 
 ---
 
-**Previous**: [Introduction](introduction) | **Next**: [LlmAgent](agents/llm-agent)
+**Previous**: [Introduction](introduction.md) | **Next**: [LlmAgent](agents/llm-agent.md)

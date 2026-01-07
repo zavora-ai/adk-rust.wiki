@@ -595,11 +595,11 @@ Assistant: A 15% tip on $85 is $12.75, making the total $97.75.
 
 ## Related
 
-- [Workflow Agents](workflow-agents) - Sequential, Parallel, and Loop agents
-- [Multi-Agent Systems](multi-agent) - Building agent hierarchies
-- [Function Tools](../tools/function-tools) - Creating custom tools
-- [Callbacks](../callbacks/callbacks) - Intercepting agent behavior
+- [Workflow Agents](workflow-agents.md) - Sequential, Parallel, and Loop agents
+- [Multi-Agent Systems](multi-agent.md) - Building agent hierarchies
+- [Function Tools](../tools/function-tools.md) - Creating custom tools
+- [Callbacks](../callbacks/callbacks.md) - Intercepting agent behavior
 
 ---
 
-**Previous**: [Quickstart](../quickstart) | **Next**: [Workflow Agents →](workflow-agents)
+**Previous**: [Quickstart](../quickstart.md) | **Next**: [Workflow Agents →](workflow-agents.md)

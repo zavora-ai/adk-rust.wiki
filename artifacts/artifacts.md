@@ -545,11 +545,11 @@ For complete API documentation, see:
 
 ## Related
 
-- [Sessions](../sessions/sessions) - Session management and lifecycle
-- [Callbacks](../callbacks/callbacks) - Accessing artifacts in callbacks
-- [Tools](../tools/function-tools) - Using artifacts in custom tools
+- [Sessions](../sessions/sessions.md) - Session management and lifecycle
+- [Callbacks](../callbacks/callbacks.md) - Accessing artifacts in callbacks
+- [Tools](../tools/function-tools.md) - Using artifacts in custom tools
 
 
 ---
 
-**Previous**: [← Callbacks](../callbacks/callbacks) | **Next**: [Events →](../events/events)
+**Previous**: [← Callbacks](../callbacks/callbacks.md) | **Next**: [Events →](../events/events.md)

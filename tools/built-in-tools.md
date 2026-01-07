@@ -363,11 +363,11 @@ impl Default for LoadArtifactsTool {
 
 ## Related
 
-- [Function Tools](function-tools) - Creating custom function tools
-- [MCP Tools](mcp-tools) - Using MCP servers as tool providers
-- [Workflow Agents](../agents/workflow-agents) - Using ExitLoopTool with LoopAgent
-- [Artifacts](../artifacts/artifacts) - Managing binary data with artifacts
+- [Function Tools](function-tools.md) - Creating custom function tools
+- [MCP Tools](mcp-tools.md) - Using MCP servers as tool providers
+- [Workflow Agents](../agents/workflow-agents.md) - Using ExitLoopTool with LoopAgent
+- [Artifacts](../artifacts/artifacts.md) - Managing binary data with artifacts
 
 ---
 
-**Previous**: [← Function Tools](function-tools) | **Next**: [Browser Tools →](browser-tools)
+**Previous**: [← Function Tools](function-tools.md) | **Next**: [Browser Tools →](browser-tools.md)

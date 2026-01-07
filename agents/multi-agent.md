@@ -762,10 +762,10 @@ If transfers aren't working:
 
 ## Related
 
-- [LLM Agent](llm-agent) - Core agent configuration
-- [Workflow Agents](workflow-agents) - Sequential, Parallel, and Loop agents
-- [Sessions](../sessions/sessions) - Session state management
+- [LLM Agent](llm-agent.md) - Core agent configuration
+- [Workflow Agents](workflow-agents.md) - Sequential, Parallel, and Loop agents
+- [Sessions](../sessions/sessions.md) - Session state management
 
 ---
 
-**Previous**: [← Workflow Agents](./workflow-agents) | **Next**: [Graph Agents →](./graph-agents)
+**Previous**: [← Workflow Agents](./workflow-agents.md) | **Next**: [Graph Agents →](./graph-agents.md)

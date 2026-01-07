@@ -1,6 +1,6 @@
 # Server API
 
-The ADK-Rust server provides a REST API for running agents, managing sessions, and accessing artifacts. When you deploy your agent using the [Launcher](launcher) in server mode, it exposes these endpoints along with a web UI.
+The ADK-Rust server provides a REST API for running agents, managing sessions, and accessing artifacts. When you deploy your agent using the [Launcher](launcher.md) in server mode, it exposes these endpoints along with a web UI.
 
 ## Overview
 
@@ -495,12 +495,12 @@ open examples/research_paper/frontend.html
 
 ## Related
 
-- [Launcher](launcher) - Starting the server
-- [Sessions](../sessions/sessions) - Session management
-- [Artifacts](../artifacts/artifacts) - Artifact storage
-- [Observability](../observability/telemetry) - Telemetry and logging
+- [Launcher](launcher.md) - Starting the server
+- [Sessions](../sessions/sessions.md) - Session management
+- [Artifacts](../artifacts/artifacts.md) - Artifact storage
+- [Observability](../observability/telemetry.md) - Telemetry and logging
 
 
 ---
 
-**Previous**: [← Launcher](launcher) | **Next**: [A2A Protocol →](a2a)
+**Previous**: [← Launcher](launcher.md) | **Next**: [A2A Protocol →](a2a.md)

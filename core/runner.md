@@ -271,4 +271,4 @@ async fn chat_handler(runner: &Runner, request: ChatRequest) -> Response {
 
 ---
 
-**Previous**: [← Core Types](core) | **Next**: [Launcher →](../deployment/launcher)
+**Previous**: [← Core Types](core.md) | **Next**: [Launcher →](../deployment/launcher.md)

@@ -630,4 +630,4 @@ let agent = LlmAgentBuilder::new("assistant")
 
 ---
 
-**Previous**: [← Introduction](../introduction) | **Next**: [Runner →](runner)
+**Previous**: [← Introduction](../introduction.md) | **Next**: [Runner →](runner.md)

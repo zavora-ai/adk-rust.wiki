@@ -302,4 +302,4 @@ cargo run --example eval_report
 
 ---
 
-**Previous**: [← A2A Protocol](../deployment/a2a) | **Next**: [Access Control →](../security/access-control)
+**Previous**: [← A2A Protocol](../deployment/a2a.md) | **Next**: [Access Control →](../security/access-control.md)

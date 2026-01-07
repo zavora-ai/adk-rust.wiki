@@ -1277,4 +1277,4 @@ cargo run --example graph_checkpoint
 
 ---
 
-**Previous**: [← Multi-Agent Systems](./multi-agent) | **Next**: [Realtime Agents →](./realtime-agents)
+**Previous**: [← Multi-Agent Systems](./multi-agent.md) | **Next**: [Realtime Agents →](./realtime-agents.md)

@@ -404,11 +404,11 @@ cargo run --example groq_basic --features groq
 
 ## Related
 
-- [Ollama (Local)](./ollama) - Run models locally with Ollama
-- [Local Models (mistral.rs)](./mistralrs) - Native Rust inference
-- [LlmAgent](../agents/llm-agent) - Using models with agents
-- [Function Tools](../tools/function-tools) - Adding tools to agents
+- [Ollama (Local)](./ollama.md) - Run models locally with Ollama
+- [Local Models (mistral.rs)](./mistralrs.md) - Native Rust inference
+- [LlmAgent](../agents/llm-agent.md) - Using models with agents
+- [Function Tools](../tools/function-tools.md) - Adding tools to agents
 
 ---
 
-**Previous**: [← Realtime Agents](../agents/realtime-agents) | **Next**: [Ollama (Local) →](./ollama)
+**Previous**: [← Realtime Agents](../agents/realtime-agents.md) | **Next**: [Ollama (Local) →](./ollama.md)

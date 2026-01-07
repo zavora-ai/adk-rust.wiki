@@ -347,4 +347,4 @@ cargo run --example browser_openai --features openai
 
 ---
 
-**Previous**: [← Built-in Tools](built-in-tools) | **Next**: [UI Tools →](ui-tools)
+**Previous**: [← Built-in Tools](built-in-tools.md) | **Next**: [UI Tools →](ui-tools.md)

@@ -155,7 +155,7 @@ The server exposes the following REST API endpoints:
 - `GET /sessions/:app_name/:user_id/:session_id` - Get session details
 - `DELETE /sessions/:app_name/:user_id/:session_id` - Delete a session
 
-See the [Server API](server) documentation for detailed endpoint specifications.
+See the [Server API](server.md) documentation for detailed endpoint specifications.
 
 ### Web UI
 
@@ -246,12 +246,12 @@ cargo run -- serve --port 8080
 
 ## Related
 
-- [Server API](server) - Detailed REST API documentation
-- [Sessions](../sessions/sessions) - Session management
-- [Artifacts](../artifacts/artifacts) - Artifact storage
-- [Observability](../observability/telemetry) - Telemetry and logging
+- [Server API](server.md) - Detailed REST API documentation
+- [Sessions](../sessions/sessions.md) - Session management
+- [Artifacts](../artifacts/artifacts.md) - Artifact storage
+- [Observability](../observability/telemetry.md) - Telemetry and logging
 
 
 ---
 
-**Previous**: [← Telemetry](../observability/telemetry) | **Next**: [Server →](server)
+**Previous**: [← Telemetry](../observability/telemetry.md) | **Next**: [Server →](server.md)

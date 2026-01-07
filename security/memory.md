@@ -269,4 +269,4 @@ When memory is configured:
 
 ---
 
-**Previous**: [← Guardrails](guardrails) | **Next**: [Studio →](../studio/studio)
+**Previous**: [← Guardrails](guardrails.md) | **Next**: [Studio →](../studio/studio.md)

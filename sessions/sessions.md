@@ -440,10 +440,10 @@ async fn main() -> anyhow::Result<()> {
 
 ## Related
 
-- [State Management](state) - Managing session state with prefixes
-- [Events](../events/events) - Event structure and actions
-- [Runner](../deployment/launcher) - Agent execution with sessions
+- [State Management](state.md) - Managing session state with prefixes
+- [Events](../events/events.md) - Event structure and actions
+- [Runner](../deployment/launcher.md) - Agent execution with sessions
 
 ---
 
-**Previous**: [← MCP Tools](../tools/mcp-tools) | **Next**: [State Management →](state)
+**Previous**: [← MCP Tools](../tools/mcp-tools.md) | **Next**: [State Management →](state.md)

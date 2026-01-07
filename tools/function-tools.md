@@ -374,10 +374,10 @@ cargo run --bin long_running
 
 ## Related
 
-- [Built-in Tools](built-in-tools) - Pre-built tools (GoogleSearch, ExitLoop)
-- [MCP Tools](mcp-tools) - Model Context Protocol integration
-- [LlmAgent](../agents/llm-agent) - Adding tools to agents
+- [Built-in Tools](built-in-tools.md) - Pre-built tools (GoogleSearch, ExitLoop)
+- [MCP Tools](mcp-tools.md) - Model Context Protocol integration
+- [LlmAgent](../agents/llm-agent.md) - Adding tools to agents
 
 ---
 
-**Previous**: [← mistral.rs](../models/mistralrs) | **Next**: [Built-in Tools →](built-in-tools)
+**Previous**: [← mistral.rs](../models/mistralrs.md) | **Next**: [Built-in Tools →](built-in-tools.md)

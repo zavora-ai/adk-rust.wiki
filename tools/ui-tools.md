@@ -539,4 +539,4 @@ Test the UI tools with these prompts:
 
 ---
 
-**Previous**: [← Browser Tools](browser-tools) | **Next**: [MCP Tools →](mcp-tools)
+**Previous**: [← Browser Tools](browser-tools.md) | **Next**: [MCP Tools →](mcp-tools.md)

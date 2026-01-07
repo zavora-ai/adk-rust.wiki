@@ -339,4 +339,4 @@ match provider.validate(token).await {
 
 ---
 
-**Previous**: [← Evaluation](../evaluation/evaluation) | **Next**: [Development Guidelines →](../development/development-guidelines)
+**Previous**: [← Evaluation](../evaluation/evaluation.md) | **Next**: [Development Guidelines →](../development/development-guidelines.md)

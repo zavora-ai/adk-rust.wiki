@@ -320,4 +320,4 @@ cargo run --example guardrail_agent --features guardrails
 
 ---
 
-**Previous**: [← Access Control](access-control) | **Next**: [Memory →](memory)
+**Previous**: [← Access Control](access-control.md) | **Next**: [Memory →](memory.md)

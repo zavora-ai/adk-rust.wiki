@@ -436,12 +436,12 @@ See the [rmcp documentation](https://github.com/modelcontextprotocol/rust-sdk) f
 
 ## Related
 
-- [Function Tools](function-tools) - Creating custom tools in Rust
-- [Built-in Tools](built-in-tools) - Pre-built tools included with ADK
-- [LlmAgent](../agents/llm-agent) - Adding tools to agents
+- [Function Tools](function-tools.md) - Creating custom tools in Rust
+- [Built-in Tools](built-in-tools.md) - Pre-built tools included with ADK
+- [LlmAgent](../agents/llm-agent.md) - Adding tools to agents
 - [rmcp SDK](https://github.com/modelcontextprotocol/rust-sdk) - Official Rust MCP SDK
 - [MCP Specification](https://modelcontextprotocol.io/) - Protocol documentation
 
 ---
 
-**Previous**: [← UI Tools](ui-tools) | **Next**: [Sessions →](../sessions/sessions)
+**Previous**: [← UI Tools](ui-tools.md) | **Next**: [Sessions →](../sessions/sessions.md)

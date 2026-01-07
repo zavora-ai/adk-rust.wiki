@@ -484,11 +484,11 @@ let agent = LlmAgentBuilder::new("error_handling_agent")
 
 ## Related
 
-- [LlmAgent](../agents/llm-agent) - Agent configuration
-- [Tools](../tools/function-tools) - Tool system
-- [Events](../events/events) - Event structure
+- [LlmAgent](../agents/llm-agent.md) - Agent configuration
+- [Tools](../tools/function-tools.md) - Tool system
+- [Events](../events/events.md) - Event structure
 
 
 ---
 
-**Previous**: [← State Management](../sessions/state) | **Next**: [Artifacts →](../artifacts/artifacts)
+**Previous**: [← State Management](../sessions/state.md) | **Next**: [Artifacts →](../artifacts/artifacts.md)

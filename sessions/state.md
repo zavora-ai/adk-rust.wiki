@@ -349,10 +349,10 @@ When the agent runs, `{user:name}`, `{topic}`, and `{user:language}` are replace
 
 ## Related
 
-- [Sessions](sessions) - Session management overview
-- [Events](../events/events) - Event structure and state_delta
-- [LlmAgent](../agents/llm-agent) - Instruction templating
+- [Sessions](sessions.md) - Session management overview
+- [Events](../events/events.md) - Event structure and state_delta
+- [LlmAgent](../agents/llm-agent.md) - Instruction templating
 
 ---
 
-**Previous**: [← Sessions](sessions) | **Next**: [Callbacks →](../callbacks/callbacks)
+**Previous**: [← Sessions](sessions.md) | **Next**: [Callbacks →](../callbacks/callbacks.md)

@@ -290,9 +290,9 @@ cargo run --bin ollama_example
 
 ## Related
 
-- [Model Providers](./providers) - Cloud-based LLM providers
-- [Local Models (mistral.rs)](./mistralrs) - Native Rust inference
+- [Model Providers](./providers.md) - Cloud-based LLM providers
+- [Local Models (mistral.rs)](./mistralrs.md) - Native Rust inference
 
 ---
 
-**Previous**: [← Model Providers](./providers) | **Next**: [Local Models (mistral.rs) →](./mistralrs)
+**Previous**: [← Model Providers](./providers.md) | **Next**: [Local Models (mistral.rs) →](./mistralrs.md)

@@ -530,13 +530,13 @@ println!("Event occurred at: {}", event.timestamp.format("%Y-%m-%d %H:%M:%S"));
 
 ## Related Documentation
 
-- [Sessions](../sessions/sessions) - Session management and lifecycle
-- [State Management](../sessions/state) - Working with session state
-- [Artifacts](../artifacts/artifacts) - Managing binary data
-- [Multi-Agent Systems](../agents/multi-agent) - Agent transfers and coordination
-- [Callbacks](../callbacks/callbacks) - Intercepting and modifying events
+- [Sessions](../sessions/sessions.md) - Session management and lifecycle
+- [State Management](../sessions/state.md) - Working with session state
+- [Artifacts](../artifacts/artifacts.md) - Managing binary data
+- [Multi-Agent Systems](../agents/multi-agent.md) - Agent transfers and coordination
+- [Callbacks](../callbacks/callbacks.md) - Intercepting and modifying events
 
 
 ---
 
-**Previous**: [← Artifacts](../artifacts/artifacts) | **Next**: [Telemetry →](../observability/telemetry)
+**Previous**: [← Artifacts](../artifacts/artifacts.md) | **Next**: [Telemetry →](../observability/telemetry.md)

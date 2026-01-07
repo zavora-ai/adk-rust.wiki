@@ -629,4 +629,4 @@ ConditionalAgent::new("name", |ctx| condition_fn, if_agent)
 
 ---
 
-**Previous**: [LlmAgent](./llm-agent) | **Next**: [Multi-Agent Systems →](./multi-agent)
+**Previous**: [LlmAgent](./llm-agent.md) | **Next**: [Multi-Agent Systems →](./multi-agent.md)

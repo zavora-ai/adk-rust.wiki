@@ -277,4 +277,4 @@ Studio includes pre-built templates:
 
 ---
 
-**Previous**: [← Memory](../security/memory) | **Next**: [Development Guidelines →](../development/development-guidelines)
+**Previous**: [← Memory](../security/memory.md) | **Next**: [Development Guidelines →](../development/development-guidelines.md)

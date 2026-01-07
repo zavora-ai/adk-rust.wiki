@@ -197,4 +197,4 @@ ADK is available in multiple languages:
 
 ---
 
-**Next**: [Quickstart →](quickstart)
+**Next**: [Quickstart →](quickstart.md)

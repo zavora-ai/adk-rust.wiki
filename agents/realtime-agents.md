@@ -367,4 +367,4 @@ ADK-Rust's realtime implementation follows the OpenAI Agents SDK pattern:
 
 ---
 
-**Previous**: [← Graph Agents](./graph-agents) | **Next**: [Model Providers →](../models/providers)
+**Previous**: [← Graph Agents](./graph-agents.md) | **Next**: [Model Providers →](../models/providers.md)

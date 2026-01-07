@@ -340,10 +340,10 @@ cargo run --bin vision
 
 ## Related
 
-- [Model Providers](providers) - Cloud LLM providers
-- [Ollama](ollama) - Alternative local model server
-- [LlmAgent](../agents/llm-agent) - Using models with agents
+- [Model Providers](providers.md) - Cloud LLM providers
+- [Ollama](ollama.md) - Alternative local model server
+- [LlmAgent](../agents/llm-agent.md) - Using models with agents
 
 ---
 
-**Previous**: [← Ollama (Local)](ollama) | **Next**: [Function Tools →](../tools/function-tools)
+**Previous**: [← Ollama (Local)](ollama.md) | **Next**: [Function Tools →](../tools/function-tools.md)

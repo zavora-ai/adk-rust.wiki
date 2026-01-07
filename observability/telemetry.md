@@ -487,11 +487,11 @@ export RUST_LOG=warn,my_app=info
 
 ## Related
 
-- [Callbacks](../callbacks/callbacks) - Add telemetry to callbacks
-- [Tools](../tools/function-tools) - Instrument custom tools
-- [Deployment](../deployment/server) - Production telemetry setup
+- [Callbacks](../callbacks/callbacks.md) - Add telemetry to callbacks
+- [Tools](../tools/function-tools.md) - Instrument custom tools
+- [Deployment](../deployment/server.md) - Production telemetry setup
 
 
 ---
 
-**Previous**: [← Events](../events/events) | **Next**: [Launcher →](../deployment/launcher)
+**Previous**: [← Events](../events/events.md) | **Next**: [Launcher →](../deployment/launcher.md)
