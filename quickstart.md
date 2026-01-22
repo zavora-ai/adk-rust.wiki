@@ -39,7 +39,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-adk-rust = "0.2.0"
+adk-rust = "0.2.1"
 tokio = { version = "1.40", features = ["full"] }
 dotenvy = "0.15"
 ```
@@ -261,7 +261,7 @@ ADK-Rust supports multiple LLM providers out of the box. Enable them via feature
 
 ```toml
 [dependencies]
-adk-rust = { version = "0.2.0", features = ["openai", "anthropic", "deepseek", "groq", "ollama"] }
+adk-rust = { version = "0.2.1", features = ["openai", "anthropic", "deepseek", "groq", "ollama"] }
 ```
 
 Set the appropriate API key for your provider:
@@ -427,12 +427,12 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
 
 Now that you have your first agent running, explore these topics:
 
-- [LlmAgent Configuration](agents/llm-agent.md) - All configuration options
-- [Function Tools](tools/function-tools.md) - Create custom tools
-- [Workflow Agents](agents/workflow-agents.md) - Build multi-step pipelines
-- [Sessions](sessions/sessions.md) - Manage conversation state
-- [Callbacks](callbacks/callbacks.md) - Customize agent behavior
+- [LlmAgent Configuration](Agents-Llm-Agent) - All configuration options
+- [Function Tools](Tools-Function-Tools) - Create custom tools
+- [Workflow Agents](Agents-Workflow-Agents) - Build multi-step pipelines
+- [Sessions](Sessions-Sessions) - Manage conversation state
+- [Callbacks](Callbacks-Callbacks) - Customize agent behavior
 
 ---
 
-**Previous**: [Introduction](introduction.md) | **Next**: [LlmAgent](agents/llm-agent.md)
+**Previous**: [Introduction](Introduction) | **Next**: [LlmAgent](Agents-Llm-Agent)
