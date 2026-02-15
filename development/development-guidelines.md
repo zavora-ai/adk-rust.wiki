@@ -70,33 +70,23 @@ ADK-Rust is organized as a Cargo workspace with multiple crates:
 
 ```
 adk-rust/
-├── adk-core/        # Core traits and types: Agent, Tool, Llm, Session, Event, Content, State
-├── adk-agent/       # Agent implementations: LlmAgent, CustomAgent, SequentialAgent, ParallelAgent,
-│                    #   LoopAgent, ConditionalAgent, LlmConditionalAgent
-├── adk-model/       # LLM provider facade: Gemini, OpenAI, Anthropic, DeepSeek, Groq, Ollama
-├── adk-gemini/      # Dedicated Gemini client with GeminiBackend trait (Studio + Vertex AI)
-├── adk-tool/        # Tool system: FunctionTool, MCP integration (rmcp), Google Search
-├── adk-runner/      # Agent execution runtime with event streaming
-├── adk-server/      # HTTP server (Axum) and A2A (Agent-to-Agent) protocol
-├── adk-session/     # Session management and state persistence
-├── adk-artifact/    # Binary artifact storage for agents
-├── adk-memory/      # Semantic memory and RAG search
-├── adk-graph/       # Graph-based workflow orchestration with checkpoints and HITL
-├── adk-realtime/    # Real-time bidirectional audio/video streaming (OpenAI, Gemini Live,
-│                    #   Vertex AI Live, LiveKit, WebRTC)
-├── adk-browser/     # Browser automation tools via WebDriver
-├── adk-eval/        # Evaluation framework: trajectory, semantic, rubric, LLM-judge
-├── adk-ui/          # Dynamic UI generation: forms, cards, tables, charts, modals
-├── adk-telemetry/   # OpenTelemetry integration for agent observability
-├── adk-guardrail/   # Input/output guardrails: validation, content filtering, PII redaction
-├── adk-auth/        # Authentication: API keys, JWT, OAuth2, OIDC, SSO
-├── adk-plugin/      # Plugin system for agent lifecycle hooks
-├── adk-skill/       # Skill discovery, parsing, and convention-based agent capabilities
-├── adk-cli/         # Command-line launcher for agents
-├── adk-studio/      # Visual agent builder: Axum backend + React/ReactFlow frontend
-├── adk-doc-audit/   # Documentation audit: rustdoc coverage, link checking, crate validation
-├── adk-rust/        # Umbrella crate re-exporting all of the above
-└── examples/        # 120+ working examples organized by provider/feature
+├── adk-core/       # Foundational traits and types (Agent, Tool, Llm, Event)
+├── adk-telemetry/  # OpenTelemetry integration
+├── adk-model/      # LLM providers (Gemini, OpenAI, Anthropic)
+├── adk-tool/       # Tool system (FunctionTool, MCP, AgentTool)
+├── adk-session/    # Session management (in-memory, SQLite)
+├── adk-artifact/   # Binary artifact storage
+├── adk-memory/     # Long-term memory with search
+├── adk-agent/      # Agent implementations (LlmAgent, workflow agents)
+├── adk-runner/     # Execution runtime
+├── adk-server/     # REST API and A2A protocol
+├── adk-cli/        # Command-line launcher
+├── adk-realtime/   # Voice/audio streaming agents
+├── adk-graph/      # LangGraph-style workflows
+├── adk-browser/    # Browser automation tools
+├── adk-eval/       # Agent evaluation framework
+├── adk-rust/       # Umbrella crate (re-exports all)
+└── examples/       # Working examples
 ```
 
 ### Crate Dependencies
