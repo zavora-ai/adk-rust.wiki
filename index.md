@@ -59,6 +59,7 @@ Welcome to the official documentation for ADK-Rust (Agent Development Kit for Ru
 - [Launcher](deployment/launcher.md) - Running agents in console or server mode
 - [Server](deployment/server.md) - REST API and web UI integration
 - [A2A Protocol](deployment/a2a.md) - Agent-to-Agent communication
+- [Agentic Web Protocol](deployment/awp.md) - AWP protocol for agent-native web services
 
 ## Evaluation
 
@@ -69,6 +70,7 @@ Welcome to the official documentation for ADK-Rust (Agent Development Kit for Ru
 - [Access Control](security/access-control.md) - Role-based permissions and audit logging
 - [Guardrails](security/guardrails.md) - PII redaction, content filtering, schema validation
 - [Memory](security/memory.md) - Long-term semantic memory for agents
+- [Payments and Commerce](security/payments.md) - Agentic commerce journeys, protocol support, and validation paths
 
 ## Studio
 
@@ -79,9 +81,10 @@ Welcome to the official documentation for ADK-Rust (Agent Development Kit for Ru
 ## Development
 
 - [Development Guidelines](development/development-guidelines.md) - Contributing guide and best practices
+- [Performance 0.8](development/performance-0-8.md) - Optimization release examples and adoption-focused validation
 
 ---
 
 ## Validation Status
 
-All code samples in this documentation are validated through working examples in the `official_docs_examples/` packages. Each documentation page has corresponding examples that compile and execute successfully.
+Copy-paste Cargo commands and dependency snippets in the README and official docs are validated by `scripts/check-doc-examples.sh`. CI also checks cargo-adk scaffolds with `scripts/check-cargo-adk-templates.sh`, rejects duplicate example target names with `scripts/check-example-name-collisions.sh`, and compiles workspace examples with `cargo check --workspace --examples`.

@@ -384,11 +384,12 @@ When running an agent, you receive a stream of events. Here's how to process the
 ### Processing Events from Runner
 
 ```rust
+use adk_core::{SessionId, UserId};
 use futures::StreamExt;
 
 let mut stream = runner.run(
-    "user_123".to_string(),
-    "session_id".to_string(),
+    UserId::new("user_123")?,
+    SessionId::new("session_id")?,
     user_input,
 ).await?;
 
@@ -427,9 +428,12 @@ When the LLM requests a tool, the event contains function call information:
 ```rust
 if let Some(content) = &event.llm_response.content {
     for part in &content.parts {
-        if let Part::FunctionCall { name, args } = part {
+        if let Part::FunctionCall { name, args, thought_signature, .. } = part {
             println!("Tool requested: {}", name);
             println!("Arguments: {}", args);
+            if let Some(sig) = thought_signature {
+                println!("Thought signature: {} bytes", sig.len());
+            }
 
             // Your application might dispatch tool execution here
             // based on the tool name and arguments

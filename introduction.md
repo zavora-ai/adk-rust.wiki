@@ -2,7 +2,7 @@
 
 Agent Development Kit (ADK) is a flexible and modular framework for developing and deploying AI agents. While optimized for Gemini and the Google ecosystem, ADK is model-agnostic, deployment-agnostic, and built for compatibility with other frameworks. ADK was designed to make agent development feel more like software development, making it easier for developers to create, deploy, and orchestrate agentic architectures that range from simple tasks to complex workflows.
 
-> **Note:** ADK-Rust v0.3.2 requires Rust 1.85.0 or higher
+> **Note:** ADK-Rust v0.8.0 requires Rust 1.85.0 or higher.
 
 ## Installation
 
@@ -16,7 +16,7 @@ Or add it to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-adk-rust = "0.3.2"
+adk-rust = "0.8.0"
 tokio = { version = "1.40", features = ["full"] }
 ```
 
@@ -131,10 +131,10 @@ The underlying LLM that powers LlmAgents. ADK-Rust is optimized for Gemini but s
 
 - **Gemini**: Google's Gemini models (`gemini-3-pro`, `gemini-3-flash`, `gemini-2.5-flash`, `gemini-2.5-pro`)
 - **OpenAI**: `gpt-5.1`, `gpt-5`, `gpt-5-mini`, Azure OpenAI
-- **Anthropic**: `claude-opus-4-5-20251101`, `claude-sonnet-4-5-20250929`, `claude-haiku-4-5-20251001`
+- **Anthropic**: `claude-opus-4-6`, `claude-sonnet-4-6`, `claude-haiku-4-5`
 - **DeepSeek**: `deepseek-r1`, `deepseek-v3.1`, `deepseek-chat` with thinking mode
 - **Groq**: Ultra-fast inference with `llama-4-scout`, `llama-3.1-70b-versatile`, `mixtral-8x7b-32768`
-- **Ollama**: Local inference with `llama3.2:3b`, `qwen2.5:7b`, `mistral:7b`, `deepseek-r1:14b`
+- **Ollama**: Local inference with `qwen3.6:35b-a3b`, `qwen3.5`, `llama3.2:3b`, `deepseek-r1:14b`
 - **mistral.rs**: High-performance local inference with hardware acceleration
 
 All providers implement the same trait for interchangeable use:
@@ -157,24 +157,33 @@ The engine that manages execution flow, orchestrates agent interactions, and coo
 
 ## Feature Flags
 
-ADK-Rust uses Cargo features for modularity:
+ADK-Rust uses Cargo features for modularity. Four presets control which crates are compiled:
 
 ```toml
-# Full installation (default)
-adk-rust = "0.3.2"
+# Minimal (default) — Gemini, agents, runner, sessions
+adk-rust = "0.8.0"
 
-# Minimal: Only agents + Gemini
-adk-rust = { version = "0.3.2", default-features = false, features = ["minimal"] }
+# Standard — adds tools, memory, telemetry, server, auth, graph, eval, guardrail, plugins, artifacts, skills
+adk-rust = { version = "0.8.0", features = ["standard"] }
+
+# Enterprise — standard + realtime, browser, RAG, payments, AWP
+adk-rust = { version = "0.8.0", features = ["enterprise"] }
+
+# Full — enterprise + audio, code execution, sandbox
+adk-rust = { version = "0.8.0", features = ["full"] }
+
+# Equivalent explicit minimal selection
+adk-rust = { version = "0.8.0", default-features = false, features = ["minimal"] }
 
 # Custom: Pick what you need
-adk-rust = { version = "0.3.2", default-features = false, features = ["agents", "gemini", "tools"] }
+adk-rust = { version = "0.8.0", default-features = false, features = ["agents", "gemini", "tools"] }
 ```
 
 Available features:
 - `agents`: Agent implementations (LlmAgent, CustomAgent, workflow agents)
 - `models`: Model integrations (Gemini)
 - `openai`: OpenAI models (GPT-5, GPT-5 Mini)
-- `anthropic`: Anthropic models (Claude 4.5, Claude 4)
+- `anthropic`: Anthropic models (Claude 4.6, Claude 4.5)
 - `deepseek`: DeepSeek models (chat, reasoner)
 - `groq`: Groq ultra-fast inference
 - `ollama`: Local Ollama models
@@ -184,8 +193,18 @@ Available features:
 - `memory`: Memory system with semantic search
 - `runner`: Agent execution runtime
 - `server`: HTTP server (REST + A2A)
-- `telemetry`: OpenTelemetry integration
-- `cli`: CLI launcher
+- `telemetry`: tracing helpers; add `telemetry-otlp` only when exporting OTLP
+- `cli`: CLI launcher; add `cli-openai`, `cli-anthropic`, or another CLI provider feature only when needed
+- `mcp`: Model Context Protocol integration for `adk-tool`
+- `record-payloads`: opt in to full tracing payload capture
+- `graph`: Graph-based workflows (standard preset)
+- `realtime`: Voice/audio streaming (enterprise preset)
+- `browser`: Browser automation (enterprise preset)
+- `eval`: Agent evaluation (standard preset)
+- `rag`: RAG pipeline (enterprise preset)
+- `code`: Code execution (full preset)
+- `sandbox`: Sandboxed execution (full preset)
+- `audio`: Audio processing (full preset)
 
 ## Other Languages
 

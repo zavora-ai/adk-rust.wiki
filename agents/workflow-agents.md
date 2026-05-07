@@ -15,7 +15,7 @@ Add dependencies to `Cargo.toml`:
 
 ```toml
 [dependencies]
-adk-rust = "0.3.0"
+adk-rust = "0.8.0"
 tokio = { version = "1.40", features = ["full"] }
 dotenvy = "0.15"
 ```
@@ -422,7 +422,7 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     );
 
     // LLM classifies the query and routes accordingly
-    let router = LlmConditionalAgent::new("smart_router", model.clone())
+    let router = LlmConditionalAgent::builder("smart_router", model.clone())
         .instruction("Classify the user's question as exactly ONE of: \
                      'technical' (coding, debugging, architecture), \
                      'general' (facts, knowledge, how-to), \
@@ -531,6 +531,7 @@ To see what's happening inside a workflow, enable tracing:
 
 ```rust
 use adk_rust::prelude::*;
+use adk_rust::{SessionId, UserId};
 use adk_rust::runner::{Runner, RunnerConfig};
 use adk_rust::futures::StreamExt;
 use std::sync::Arc;
@@ -556,8 +557,8 @@ let session = session_service.create(CreateRequest {
 }).await?;
 
 let mut stream = runner.run(
-    "user".to_string(),
-    session.id().to_string(), 
+    UserId::new("user")?,
+    SessionId::new(session.id())?,
     Content::new("user").with_text("Analyze Rust"),
 ).await?;
 

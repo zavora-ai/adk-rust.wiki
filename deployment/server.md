@@ -12,6 +12,15 @@ The server is built on Axum and provides:
 - **CORS Support**: Cross-origin requests enabled
 - **Telemetry**: Built-in observability with tracing
 
+`ServerConfig` also exposes runner-level passthrough for long-running
+deployments:
+
+```rust
+let config = ServerConfig::new(agent_loader, session_service)
+    .with_compaction(compaction_config)
+    .with_context_cache(context_cache_config, cache_capable_model);
+```
+
 ## Starting the Server
 
 Use the Launcher to start the server:
@@ -36,10 +45,12 @@ async fn main() -> Result<()> {
 }
 ```
 
-Start the server:
+Start from the validated API scaffold:
 
 ```bash
-cargo run -- serve --port 8080
+cargo adk new my-api --template api
+cd my-api
+cargo run
 ```
 
 ## REST API Endpoints
@@ -385,10 +396,10 @@ curl -X POST http://localhost:8080/api/run_sse \
 
 ### Custom Port
 
-Specify a custom port:
+For a custom port, set `PORT` before starting the generated server:
 
 ```bash
-cargo run -- serve --port 3000
+PORT=3000 cargo run
 ```
 
 ### Custom Artifact Service
@@ -411,7 +422,7 @@ Launcher::new(Arc::new(agent))
 For production deployments, use a persistent session service:
 
 ```rust
-use adk_session::DatabaseSessionService;
+use adk_session::SqliteSessionService;
 
 // Note: This requires implementing a custom server setup
 // The Launcher uses InMemorySessionService by default
@@ -419,22 +430,38 @@ use adk_session::DatabaseSessionService;
 
 ## Error Handling
 
-The API uses standard HTTP status codes:
+The API uses structured error responses with HTTP status codes derived from the error category:
 
-| Status Code | Meaning |
-|-------------|---------|
-| 200 | Success |
-| 204 | Success (No Content) |
-| 400 | Bad Request |
-| 404 | Not Found |
-| 500 | Internal Server Error |
+| Status Code | Category | Meaning |
+|-------------|----------|---------|
+| 200 | — | Success |
+| 204 | — | Success (No Content) |
+| 400 | `invalid_input` | Bad Request — invalid parameters or config |
+| 401 | `unauthorized` | Missing or invalid credentials |
+| 403 | `forbidden` | Valid credentials, insufficient permissions |
+| 404 | `not_found` | Resource not found |
+| 408 | `timeout` | Operation timed out |
+| 429 | `rate_limited` | Upstream rate limit exceeded |
+| 500 | `internal` | Internal server error |
+| 501 | `unsupported` | Feature not supported |
+| 503 | `unavailable` | Upstream service unavailable |
 
-**Error Response Format:**
+**Error Response Format (Problem JSON):**
 ```json
 {
-  "error": "Error message description"
+  "error": {
+    "code": "model.openai.rate_limited",
+    "message": "OpenAI rate limit exceeded",
+    "component": "model",
+    "category": "rate_limited",
+    "requestId": "req-abc123",
+    "retryAfter": 5000,
+    "upstreamStatusCode": 429
+  }
 }
 ```
+
+Fields `requestId`, `retryAfter`, and `upstreamStatusCode` are included when available (null otherwise).
 
 ## CORS Configuration
 
@@ -454,7 +481,7 @@ The server automatically initializes telemetry when started. Logs are output to 
 Set the log level with the `RUST_LOG` environment variable:
 
 ```bash
-RUST_LOG=debug cargo run -- serve
+RUST_LOG=debug cargo run
 ```
 
 ## Best Practices
@@ -463,12 +490,12 @@ RUST_LOG=debug cargo run -- serve
 2. **Error Handling**: Check HTTP status codes and handle errors appropriately
 3. **Streaming**: Use SSE for real-time responses; parse events line by line
 4. **Security**: In production, implement authentication and restrict CORS
-5. **Persistence**: Use `DatabaseSessionService` for production deployments
+5. **Persistence**: Use `SqliteSessionService` or `PostgresSessionService` for production deployments
 6. **Monitoring**: Enable telemetry and monitor logs for issues
 
 ## Full-Stack Example
 
-For a complete working example of a frontend application interacting with an ADK backend, see the **Research Paper Generator** example. This demonstrates:
+For a complete working server scaffold, use the validated cargo-adk API template. This demonstrates:
 
 - **Frontend**: HTML/JavaScript client with real-time streaming
 - **Backend**: ADK agent with custom research and PDF generation tools
@@ -480,11 +507,9 @@ The example shows a production-ready pattern for building AI-powered web applica
 
 **Quick Start:**
 ```bash
-# Start the server
-cargo run --example full_stack_research -p adk-rust-guide -- serve --port 8080
-
-# Open the frontend
-open examples/research_paper/frontend.html
+cargo adk new my-api --template api
+cd my-api
+cargo run
 ```
 
 **Files:**

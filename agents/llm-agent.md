@@ -15,7 +15,7 @@ Add dependencies to `Cargo.toml`:
 
 ```toml
 [dependencies]
-adk-rust = "0.3.0"
+adk-rust = "0.8.0"
 tokio = { version = "1.40", features = ["full"] }
 dotenvy = "0.15"
 serde_json = "1.0"
@@ -31,6 +31,7 @@ Replace `src/main.rs`:
 
 ```rust
 use adk_rust::prelude::*;
+use adk_rust::{SessionId, UserId};
 use adk_rust::Launcher;
 use std::sync::Arc;
 
@@ -168,6 +169,7 @@ Here's a complete working example:
 
 ```rust
 use adk_rust::prelude::*;
+use adk_rust::{SessionId, UserId};
 use adk_rust::runner::{Runner, RunnerConfig};
 use adk_rust::session::{CreateRequest, InMemorySessionService, SessionService};
 use adk_rust::futures::StreamExt;
@@ -214,8 +216,8 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     // 4. Run the agent - instruction becomes:
     // "You are helping Alice. Their role is Senior Developer..."
     let mut response_stream = runner.run(
-        "user123".to_string(),
-        session.id().to_string(),
+        UserId::new("user123")?,
+        SessionId::new(session.id())?,
         Content::new("user").with_text("Explain async/await in Rust"),
     ).await?;
 
@@ -280,8 +282,7 @@ let weather_tool = FunctionTool::new(
     },
 );
 ```
-> **⚠️ Note: Current Limitation**: Built-in tools like `GoogleSearchTool` are currently incompatible with `FunctionTool` in the same agent. Use either built-in tools OR custom `FunctionTool`s, but not both together. 
-**💡 Workaround**: Create separate subagents, each with their own tool type, and coordinate them using a master LLMAgent, workflow agents or multi-agent patterns.
+Built-in provider-native tools can now be mixed with `FunctionTool` instances in the same agent. ADK forwards the native tool declarations to the provider while still executing ordinary function tools locally.
 
 ### Build a Multi-Tool Agent
 
@@ -296,7 +297,7 @@ Add dependencies to `Cargo.toml`:
 
 ```toml
 [dependencies]
-adk-rust = { version = "0.3.0", features = ["tools"] }
+adk-rust = { version = "0.8.0", features = ["tools"] }
 tokio = { version = "1.40", features = ["full"] }
 dotenvy = "0.15"
 serde_json = "1.0"
@@ -461,7 +462,7 @@ Control conversation history visibility:
 // Full history (default)
 .include_contents(IncludeContents::Default)
 
-// Stateless - only sees current input
+// Stateless - sees only injected instructions plus the current user turn
 .include_contents(IncludeContents::None)
 ```
 
@@ -509,11 +510,18 @@ Intercept agent behavior:
 | `model(Arc<dyn Llm>)` | Sets the LLM (required) |
 | `description(text)` | Agent description |
 | `instruction(text)` | System prompt |
-| `tool(Arc<dyn Tool>)` | Adds a tool |
+| `tool(Arc<dyn Tool>)` | Adds a static tool |
+| `toolset(Arc<dyn Toolset>)` | Adds a dynamic toolset resolved per invocation |
 | `output_schema(json)` | JSON schema for structured output |
 | `output_key(key)` | Saves response to state |
 | `include_contents(mode)` | History visibility |
 | `max_iterations(n)` | Maximum LLM round-trips (default: 100) |
+| `tool_execution_strategy(strategy)` | Tool dispatch mode: `Sequential`, `Parallel`, or `Auto` |
+| `default_retry_budget(RetryBudget)` | Retry failed tools up to N times with delay |
+| `tool_retry_budget(name, RetryBudget)` | Per-tool retry override |
+| `circuit_breaker_threshold(u32)` | Disable tool after N consecutive failures |
+| `on_tool_error(callback)` | Register fallback handler for tool failures |
+| `after_tool_callback_full(callback)` | V2 rich after-tool callback with tool, args, and response |
 | `build()` | Creates the agent |
 
 ### Iteration Control
@@ -533,6 +541,132 @@ let agent = LlmAgentBuilder::new("bounded_agent")
 ```
 
 The default is 100 iterations, which is sufficient for most use cases. Lower values (5-20) are recommended for simple Q&A agents, while higher values may be needed for complex multi-step reasoning tasks.
+
+---
+
+## Dynamic Toolsets
+
+For tools that depend on invocation context (e.g., per-user browser sessions), use `.toolset()` instead of `.tool()`. Toolsets are resolved at the start of each `run()` call:
+
+```rust
+use adk_browser::{BrowserSessionPool, BrowserToolset, BrowserConfig};
+use adk_agent::LlmAgentBuilder;
+use std::sync::Arc;
+
+let pool = Arc::new(BrowserSessionPool::new(BrowserConfig::new(), 10));
+let toolset = Arc::new(BrowserToolset::with_pool(pool));
+
+let agent = LlmAgentBuilder::new("web_agent")
+    .model(model)
+    .instruction("You are a web automation assistant.")
+    .toolset(toolset)  // Resolved per-user at runtime
+    .build()?;
+```
+
+You can mix static `.tool()` and dynamic `.toolset()` on the same agent. Duplicate tool names across static tools and toolsets produce a deterministic error.
+
+`RealtimeAgentBuilder` also supports `.toolset()` with the same semantics, so realtime voice agents get dynamic tool resolution too.
+
+### Toolset Composition
+
+Use `FilteredToolset`, `MergedToolset`, and `PrefixedToolset` from `adk-tool` to compose complex toolset configurations:
+
+```rust
+use adk_tool::{BasicToolset, FilteredToolset, MergedToolset, PrefixedToolset, string_predicate};
+
+// Prefix weather tools to avoid name collisions
+let weather = Arc::new(PrefixedToolset::new(weather_toolset, "wx"));
+
+// Filter utility tools to only expose search and calculate
+let utils = Arc::new(FilteredToolset::new(
+    utility_toolset,
+    string_predicate(vec!["search".into(), "calculate".into()]),
+));
+
+// Merge into a single toolset
+let composed = MergedToolset::new("all", vec![weather, utils]);
+
+let agent = LlmAgentBuilder::new("agent")
+    .model(model)
+    .toolset(Arc::new(composed))
+    .build()?;
+```
+
+All composition utilities work with any `Toolset` implementation including `McpToolset` and `BrowserToolset`.
+
+## Parallel Tool Execution
+
+When an LLM returns multiple tool calls in a single response, you can control how they're dispatched:
+
+```rust
+use adk_core::ToolExecutionStrategy;
+
+let agent = LlmAgentBuilder::new("fast_agent")
+    .model(Arc::new(model))
+    .instruction("You are a research assistant. Use multiple tools in parallel.")
+    // Read-only tools run concurrently, mutable tools run sequentially
+    .tool_execution_strategy(ToolExecutionStrategy::Auto)
+    .tool(Arc::new(search_tool.with_read_only(true)))
+    .tool(Arc::new(lookup_tool.with_read_only(true)))
+    .tool(Arc::new(save_tool))  // mutable — runs after read-only batch
+    .build()?;
+```
+
+Three strategies are available:
+
+- `Sequential` (default) — tools execute one at a time in LLM order
+- `Parallel` — all tools execute concurrently via `join_all`
+- `Auto` — read-only tools (`is_read_only() == true`) run concurrently first, then mutable tools run sequentially
+
+Results are always returned in the original LLM order regardless of strategy. Failed tools produce a JSON error response without aborting the batch.
+
+The strategy is set per-agent via `LlmAgentBuilder::tool_execution_strategy()`. If not set, the default is `Sequential`.
+
+## Tool Resilience
+
+Configure retry budgets and circuit breakers for production agents:
+
+```rust
+use adk_core::RetryBudget;
+use std::time::Duration;
+
+let agent = LlmAgentBuilder::new("resilient_agent")
+    .model(model)
+    .tool(Arc::new(my_tool))
+    // Retry all tools up to 2 times with 500ms delay
+    .default_retry_budget(RetryBudget::new(2, Duration::from_millis(500)))
+    // Override for a specific tool
+    .tool_retry_budget("flaky_api", RetryBudget::new(4, Duration::from_secs(1)))
+    // Disable a tool after 3 consecutive failures in one invocation
+    .circuit_breaker_threshold(3)
+    // Provide a fallback when a tool fails
+    .on_tool_error(Box::new(|_ctx, tool, _args, error| {
+        Box::pin(async move {
+            tracing::warn!(tool = tool.name(), %error, "tool failed");
+            Ok(None) // None = propagate error; Some(value) = use as fallback
+        })
+    }))
+    .build()?;
+```
+
+After-tool callbacks can inspect structured `ToolOutcome` metadata via `CallbackContext::tool_outcome()`:
+
+```rust
+.after_tool_callback(Box::new(|ctx| {
+    Box::pin(async move {
+        if let Some(outcome) = ctx.tool_outcome() {
+            println!(
+                "Tool '{}' {} in {:?} (attempt {})",
+                outcome.tool_name,
+                if outcome.success { "succeeded" } else { "failed" },
+                outcome.duration,
+                outcome.attempt,
+            );
+        }
+        Ok(None)
+    })
+}))
+```
 
 ---
 
@@ -587,7 +721,7 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         .model(Arc::new(model))
         .tool(Arc::new(weather))
         .tool(Arc::new(calc))
-        // .tool(Arc::new(GoogleSearchTool::new()))  // Currently unsupported with FunctionTool
+        // .tool(Arc::new(GoogleSearchTool::new()))  // Provider-native tools can be mixed with FunctionTool
         .output_key("last_response")
         .build()?;
 

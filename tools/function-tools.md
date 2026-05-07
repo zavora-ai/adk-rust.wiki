@@ -9,14 +9,93 @@ Extend agent capabilities with custom Rust functions.
 Function tools let you give agents abilities beyond conversation - calling APIs, performing calculations, accessing databases, or any custom logic. The LLM decides when to use a tool based on the user's request.
 
 > **Key highlights**:
-> - 🔧 **Wrap any async function** as a callable tool
+> - 🚀 **`#[tool]` macro** - zero-boilerplate tool registration (recommended)
+> - 🔧 **`FunctionTool::new()`** - wrap any async function manually
 > - 📝 **JSON parameters** - flexible input/output
-> - 🎯 **Type-safe schemas** - optional JSON Schema validation
+> - 🎯 **Type-safe schemas** - automatic JSON Schema from types via schemars
 > - 🔗 **Context access** - session state, artifacts, memory
 
 ---
 
-## Step 1: Basic Tool
+## Recommended: `#[tool]` Macro
+
+The fastest way to create tools. The macro reads your doc comment as the description and derives the JSON schema from your args type:
+
+```rust
+use adk_tool::tool;
+use adk_core::AdkError;
+use schemars::JsonSchema;
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+#[derive(Deserialize, JsonSchema)]
+struct WeatherArgs {
+    /// The city to look up
+    city: String,
+    /// Temperature unit (celsius or fahrenheit)
+    unit: Option<String>,
+}
+
+/// Get the current weather for a city.
+#[tool]
+async fn get_weather(args: WeatherArgs) -> Result<Value, AdkError> {
+    Ok(json!({ "temp": 22, "city": args.city }))
+}
+
+// Generated: pub struct GetWeather; — implements adk_core::Tool
+// Use it: agent_builder.tool(Arc::new(GetWeather))
+```
+
+If your tool needs session context, add `Arc<dyn ToolContext>` as the first parameter:
+
+```rust
+use adk_core::ToolContext;
+use std::sync::Arc;
+
+/// Search the user's saved documents.
+#[tool]
+async fn search_docs(
+    ctx: Arc<dyn ToolContext>,
+    args: SearchArgs,
+) -> Result<Value, AdkError> {
+    let user_id = ctx.user_id();
+    // ... use context for scoped access
+}
+```
+
+### Tool Metadata Attributes
+
+Mark tools as read-only, concurrency-safe, or long-running directly in the macro:
+
+```rust
+/// Look up cached data — no side effects, safe for parallel dispatch.
+#[tool(read_only, concurrency_safe)]
+async fn cache_lookup(args: LookupArgs) -> Result<Value, AdkError> {
+    Ok(json!({"result": "cached"}))
+}
+
+/// Start a long-running background report.
+#[tool(long_running)]
+async fn generate_report(args: ReportArgs) -> Result<Value, AdkError> {
+    Ok(json!({"task_id": "abc123", "status": "processing"}))
+}
+```
+
+Available attributes (all optional, combine freely):
+
+| Attribute | Effect |
+|-----------|--------|
+| `read_only` | `is_read_only() → true` — included in concurrent batch under `Auto` strategy |
+| `concurrency_safe` | `is_concurrency_safe() → true` — explicitly safe for parallel dispatch |
+| `long_running` | `is_long_running() → true` — prevents LLM from re-calling a pending tool |
+
+Plain `#[tool]` without attributes keeps the defaults (all `false`), so existing code is unaffected.
+
+---
+
+## Alternative: `FunctionTool::new()`
+
+For dynamic tools or when you prefer explicit registration:
 
 Create a tool with `FunctionTool::new()` and **always add a schema** so the LLM knows what parameters to pass:
 
@@ -90,11 +169,11 @@ let order_tool = FunctionTool::new(
         // Required parameters - return error if missing
         let product_id = args.get("product_id")
             .and_then(|v| v.as_str())
-            .ok_or_else(|| adk_core::AdkError::Tool("product_id is required".into()))?;
+            .ok_or_else(|| adk_core::AdkError::tool("product_id is required"))?;
         
         let quantity = args.get("quantity")
             .and_then(|v| v.as_i64())
-            .ok_or_else(|| adk_core::AdkError::Tool("quantity is required".into()))?;
+            .ok_or_else(|| adk_core::AdkError::tool("quantity is required"))?;
         
         // Optional parameter with default
         let priority = args.get("priority")
@@ -151,7 +230,7 @@ let calculator = FunctionTool::new(
             Operation::Subtract => params.a - params.b,
             Operation::Multiply => params.a * params.b,
             Operation::Divide if params.b != 0.0 => params.a / params.b,
-            Operation::Divide => return Err(adk_core::AdkError::Tool("Cannot divide by zero".into())),
+            Operation::Divide => return Err(adk_core::AdkError::tool("Cannot divide by zero")),
         };
         Ok(json!({ "result": result }))
     },
@@ -183,25 +262,48 @@ The LLM automatically chooses the right tool based on the user's request.
 
 ## Error Handling
 
-Return `AdkError::Tool` for tool-specific errors:
+Return errors with the `Tool` component for tool-specific failures:
 
 ```rust
+use adk_core::{AdkError, ErrorComponent, ErrorCategory};
+
 let divide_tool = FunctionTool::new(
     "divide",
     "Divide two numbers",
     |_ctx, args| async move {
         let a = args.get("a").and_then(|v| v.as_f64())
-            .ok_or_else(|| adk_core::AdkError::Tool("Parameter 'a' is required".into()))?;
+            .ok_or_else(|| AdkError::new(
+                ErrorComponent::Tool,
+                ErrorCategory::InvalidInput,
+                "tool.divide.missing_param",
+                "Parameter 'a' is required",
+            ))?;
         let b = args.get("b").and_then(|v| v.as_f64())
-            .ok_or_else(|| adk_core::AdkError::Tool("Parameter 'b' is required".into()))?;
+            .ok_or_else(|| AdkError::new(
+                ErrorComponent::Tool,
+                ErrorCategory::InvalidInput,
+                "tool.divide.missing_param",
+                "Parameter 'b' is required",
+            ))?;
         
         if b == 0.0 {
-            return Err(adk_core::AdkError::Tool("Cannot divide by zero".into()));
+            return Err(AdkError::new(
+                ErrorComponent::Tool,
+                ErrorCategory::InvalidInput,
+                "tool.divide.division_by_zero",
+                "Cannot divide by zero",
+            ));
         }
         
         Ok(json!({ "result": a / b }))
     },
 );
+```
+
+For quick migration, the backward-compatible shorthand also works:
+
+```rust
+Err(AdkError::tool("Parameter 'a' is required"))
 ```
 
 Error messages are passed to the LLM, which can retry or ask for different input.
@@ -342,22 +444,9 @@ This adds a note to prevent the LLM from calling the tool repeatedly.
 ## Run Examples
 
 ```bash
-cd official_docs_examples/tools/function_tools_test
-
-# Basic tool with closure
-cargo run --bin basic
-
-# Tool with typed JSON schema
-cargo run --bin with_schema
-
-# Multi-tool agent (3 tools)
-cargo run --bin multi_tool
-
-# Tool context (session info)
-cargo run --bin context
-
-# Long-running tool
-cargo run --bin long_running
+cargo adk new tool_agent --template tools
+cd tool_agent
+cargo run
 ```
 
 ---
@@ -369,6 +458,91 @@ cargo run --bin long_running
 3. **Return structured JSON** - Use clear field names
 4. **Keep tools focused** - Each tool should do one thing well
 5. **Use schemas** - For complex tools, define parameter schemas
+6. **Mark read-only tools** - Use `.with_read_only(true)` for tools with no side effects so `Auto` dispatch can run them concurrently
+
+---
+
+## Tool Metadata: Read-Only and Concurrency
+
+Mark tools as read-only or concurrency-safe to enable smarter dispatch:
+
+```rust
+// A lookup tool that performs no side effects
+let lookup = FunctionTool::new("lookup", "Look up data", |_ctx, args| async move {
+    Ok(json!({"result": "cached data"}))
+})
+.with_read_only(true)        // Safe for concurrent execution in Auto mode
+.with_concurrency_safe(true); // Explicitly safe for parallel dispatch
+
+// A mutation tool (defaults: read_only=false, concurrency_safe=false)
+let update = FunctionTool::new("update", "Update record", |_ctx, args| async move {
+    Ok(json!({"updated": true}))
+});
+```
+
+When `ToolExecutionStrategy::Auto` is active, the dispatch loop runs all `is_read_only() == true` tools concurrently first, then executes the remaining tools sequentially. This reduces latency when an LLM returns multiple tool calls in a single response.
+
+---
+
+## SimpleToolContext: Using Tools Outside the Agent Loop
+
+When you need to call a tool outside the agent loop (testing, MCP server mode, sub-agent delegation), use `SimpleToolContext` instead of implementing the full `ToolContext` trait hierarchy:
+
+```rust
+use adk_tool::SimpleToolContext;
+use adk_core::ToolContext;
+use std::sync::Arc;
+
+// Construct with just a caller name — all other fields get sensible defaults
+let ctx = SimpleToolContext::new("my-test-harness");
+
+// Optionally override the function call ID
+let ctx = SimpleToolContext::new("my-mcp-server")
+    .with_function_call_id("custom-call-id");
+
+// Use it to execute any tool
+let tool_ctx: Arc<dyn ToolContext> = Arc::new(ctx);
+let result = my_tool.execute(tool_ctx, json!({"key": "value"})).await?;
+```
+
+Defaults: `user_id()` → `"anonymous"`, `session_id()` / `branch()` → `""`, `artifacts()` → `None`, `search_memory()` → empty vec. Both `invocation_id` and `function_call_id` are auto-generated UUIDs.
+
+---
+
+## StatefulTool: Shared State Across Invocations
+
+For tools that need to maintain state between calls (counters, caches, connection pools), use `StatefulTool<S>`:
+
+```rust
+use adk_tool::StatefulTool;
+use adk_core::ToolContext;
+use std::sync::Arc;
+use tokio::sync::RwLock;
+
+struct AppCache {
+    entries: RwLock<HashMap<String, String>>,
+}
+
+let cache = Arc::new(AppCache {
+    entries: RwLock::new(HashMap::new()),
+});
+
+let cache_tool = StatefulTool::new(
+    "cache_lookup",
+    "Look up a value in the application cache",
+    cache.clone(),
+    |state, _ctx, args| async move {
+        let key = args["key"].as_str().unwrap_or("");
+        let entries = state.entries.read().await;
+        let value = entries.get(key).cloned().unwrap_or_default();
+        Ok(json!({"key": key, "value": value}))
+    },
+)
+.with_read_only(true)
+.with_concurrency_safe(true);
+```
+
+`StatefulTool` clones the `Arc<S>` on each invocation (cheap reference count bump), so all executions share the same underlying state. It supports the same builder methods as `FunctionTool`: `with_long_running`, `with_parameters_schema`, `with_response_schema`, `with_scopes`, `with_read_only`, and `with_concurrency_safe`.
 
 ---
 
@@ -377,6 +551,82 @@ cargo run --bin long_running
 - [Built-in Tools](built-in-tools.md) - Pre-built tools (GoogleSearch, ExitLoop)
 - [MCP Tools](mcp-tools.md) - Model Context Protocol integration
 - [LlmAgent](../agents/llm-agent.md) - Adding tools to agents
+
+---
+
+## Multimodal Function Responses
+
+Gemini 3 models support receiving images, audio, PDFs, and file references in function responses — not just JSON. Tools can return multimodal data by including `inline_data` and/or `file_data` arrays in their JSON return value:
+
+```rust
+/// Tool that returns a chart image alongside JSON metadata.
+async fn generate_chart(
+    _ctx: Arc<dyn ToolContext>,
+    args: serde_json::Value,
+) -> Result<serde_json::Value> {
+    let png_bytes: Vec<u8> = render_chart(&args);
+
+    // Include inline_data in the return value — the framework extracts it automatically
+    Ok(json!({
+        "response": {
+            "title": "Q4 Sales",
+            "chart_type": "bar"
+        },
+        "inline_data": [{
+            "mime_type": "image/png",
+            "data": png_bytes
+        }]
+    }))
+}
+```
+
+The framework automatically:
+1. Detects `inline_data`/`file_data` via `FunctionResponseData::from_tool_result()`
+2. Base64-encodes inline binary data
+3. Nests the parts inside the `functionResponse` wire object (matching the Gemini 3 API format)
+
+### File References
+
+For large files stored externally, use `file_data` with a URI instead of embedding bytes:
+
+```rust
+Ok(json!({
+    "response": { "document_id": "report-2024", "pages": 12 },
+    "file_data": [{
+        "mime_type": "application/pdf",
+        "file_uri": "gs://my-bucket/reports/report-2024.pdf"
+    }]
+}))
+```
+
+### Direct Construction
+
+For framework-level code (custom agents, conversion layers), construct `FunctionResponseData` directly:
+
+```rust
+use adk_core::{FunctionResponseData, InlineDataPart, FileDataPart};
+
+// JSON + inline image
+let frd = FunctionResponseData::with_inline_data(
+    "chart_tool",
+    json!({"title": "Q4 Chart"}),
+    vec![InlineDataPart { mime_type: "image/png".into(), data: png_bytes }],
+);
+
+// JSON + file reference
+let frd = FunctionResponseData::with_file_data(
+    "doc_tool",
+    json!({"status": "ok"}),
+    vec![FileDataPart { mime_type: "application/pdf".into(), file_uri: "gs://bucket/file.pdf".into() }],
+);
+
+// JSON + both
+let frd = FunctionResponseData::with_multimodal("tool", json, inline_parts, file_parts);
+```
+
+> **Note**: Multimodal function responses require Gemini 3 series models (`gemini-3-flash-preview`, `gemini-3-pro-preview`). Earlier models return a 400 error.
+
+See `examples/multimodal_function_response/` for a complete working example.
 
 ---
 

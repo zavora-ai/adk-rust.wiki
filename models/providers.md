@@ -26,7 +26,7 @@ ADK-Rust supports multiple cloud LLM providers through the `adk-model` crate. Al
 
 | Provider | Best For | Speed | Cost | Key Feature |
 |----------|----------|-------|------|-------------|
-| **Gemini** | General use | ⚡⚡⚡ | 💰 | Multimodal, large context |
+| **Gemini** | General use | ⚡⚡⚡ | 💰 | Multimodal, large context, thinking |
 | **OpenAI** | Reliability | ⚡⚡ | 💰💰 | Best ecosystem |
 | **Anthropic** | Complex reasoning | ⚡⚡ | 💰💰 | Safest, most thoughtful |
 | **DeepSeek** | Chain-of-thought | ⚡⚡ | 💰 | Thinking mode, cheap |
@@ -41,14 +41,14 @@ Add the providers you need to your `Cargo.toml`:
 ```toml
 [dependencies]
 # Pick one or more providers:
-adk-model = { version = "0.3.2", features = ["gemini"] }        # Google Gemini (default)
-adk-model = { version = "0.3.2", features = ["openai"] }        # OpenAI GPT-5
-adk-model = { version = "0.3.2", features = ["anthropic"] }     # Anthropic Claude
-adk-model = { version = "0.3.2", features = ["deepseek"] }      # DeepSeek
-adk-model = { version = "0.3.2", features = ["groq"] }          # Groq (ultra-fast)
+adk-model = { version = "0.8.0", features = ["gemini"] }        # Google Gemini (default)
+adk-model = { version = "0.8.0", features = ["openai"] }        # OpenAI GPT-5
+adk-model = { version = "0.8.0", features = ["anthropic"] }     # Anthropic Claude
+adk-model = { version = "0.8.0", features = ["deepseek"] }      # DeepSeek
+adk-model = { version = "0.8.0", features = ["groq"] }          # Groq (ultra-fast)
 
 # Or all cloud providers at once:
-adk-model = { version = "0.3.2", features = ["all-providers"] }
+adk-model = { version = "0.8.0", features = ["all-providers"] }
 ```
 
 ## Step 2: Set Your API Key
@@ -70,6 +70,7 @@ export GROQ_API_KEY="your-key"        # Groq
 > **Key highlights**:
 > - 🖼️ Native multimodal (images, video, audio, PDF)
 > - 📚 Up to 2M token context window
+> - 🧠 Thinking mode: level-based (Gemini 3) and budget-based (Gemini 2.5) with thought signatures
 > - 💰 Competitive pricing
 > - ⚡ Fast inference
 
@@ -102,12 +103,33 @@ async fn main() -> anyhow::Result<()> {
 
 | Model | Description | Context |
 |-------|-------------|---------|
-| `gemini-3-pro` | Most intelligent, complex agentic workflows | 2M tokens |
-| `gemini-3-flash` | Fast and efficient for most tasks | 1M tokens |
+| `gemini-3.1-pro-preview` | Strongest reasoning for complex agentic workflows | 2M tokens |
+| `gemini-3-flash-preview` | Fast and efficient for code and agents | 1M tokens |
+| `gemini-3.1-flash-lite-preview` | Cheapest, fastest routing and high-volume tasks | 1M tokens |
 | `gemini-2.5-pro` | Advanced reasoning and multimodal | 1M tokens |
 | `gemini-2.5-flash` | Balanced speed and capability (recommended) | 1M tokens |
-| `gemini-2.5-flash-lite` | Ultra-fast for high-volume | 1M tokens |
-| `gemini-2.0-flash` | Previous generation (retiring March 2026) | 1M tokens |
+
+### Thinking Mode
+
+Gemini 3 models support level-based thinking, while Gemini 2.5 uses budget-based thinking. When using thinking mode with function calling, Gemini 2.5+ and 3.x models return `thoughtSignature` values that must be echoed back in subsequent turns to preserve reasoning context. ADK-Rust handles this automatically — signatures are serialized when present and omitted when `None`.
+
+```rust
+use adk_gemini::{Gemini, ThinkingLevel};
+
+// Gemini 3: level-based thinking
+let response = client.generate_content()
+    .with_user_message("Solve this step by step")
+    .with_thinking_level(ThinkingLevel::High)
+    .with_thoughts_included(true)
+    .execute().await?;
+
+// Gemini 2.5: budget-based thinking
+let response = client.generate_content()
+    .with_user_message("Solve this step by step")
+    .with_thinking_budget(2048)
+    .with_thoughts_included(true)
+    .execute().await?;
+```
 
 ### Example Output
 
@@ -131,6 +153,8 @@ It has green eyes and distinctive striped markings typical of tabby cats.
 > - 📖 Best documentation & ecosystem
 > - 🎯 Consistent, predictable outputs
 > - 📋 **Structured output** with JSON schema enforcement
+> - 🧠 **Reasoning effort** control for o1/o3 reasoning models
+> - 🆕 **[Responses API](./openai-responses.md)** — dedicated client for `/v1/responses` with reasoning summaries, built-in tools, and server-side state
 
 ### Complete Working Example
 
@@ -207,6 +231,20 @@ For strict mode with nested objects, include `additionalProperties: false` at ea
 }))
 ```
 
+### Reasoning Effort (o1, o3 Models)
+
+For OpenAI reasoning models, control how much reasoning effort the model applies:
+
+```rust
+use adk_model::openai::{OpenAIClient, OpenAIConfig, ReasoningEffort};
+
+let config = OpenAIConfig::new(&api_key, "o3-mini")
+    .with_reasoning_effort(ReasoningEffort::High);
+let model = OpenAIClient::new(config)?;
+```
+
+Available levels: `Low`, `Medium`, `High`. Higher effort produces more thorough reasoning at the cost of latency and tokens.
+
 ### OpenAI-Compatible Local APIs
 
 Use `OpenAIConfig::compatible()` to connect to local servers (Ollama, vLLM, LM Studio):
@@ -223,15 +261,28 @@ let model = OpenAIClient::new(config)?;
 
 > **Note**: Structured output (`output_schema`) requires backend support. Native OpenAI fully supports it; local servers may have limited support.
 
+### Reasoning Effort (o1, o3 Models)
+
+Control how much reasoning effort the model applies with `ReasoningEffort`:
+
+```rust
+use adk_model::openai::{OpenAIClient, OpenAIConfig, ReasoningEffort};
+
+let config = OpenAIConfig::new(&api_key, "o3-mini")
+    .with_reasoning_effort(ReasoningEffort::High);
+let model = OpenAIClient::new(config)?;
+```
+
+Available levels: `Low` (fastest), `Medium` (balanced), `High` (most thorough).
+
 ### Available Models
 
 | Model | Description | Context |
 |-------|-------------|---------|
-| `gpt-5.1` | Latest iteration with improved performance | 256K tokens |
 | `gpt-5` | State-of-the-art unified model with adaptive thinking | 256K tokens |
 | `gpt-5-mini` | Efficient version for most tasks (recommended) | 128K tokens |
-| `gpt-4o` | Multimodal model (deprecated August 2025) | 128K tokens |
-| `gpt-4o-mini` | Fast and affordable (deprecated August 2025) | 128K tokens |
+| `gpt-5-nano` | Lowest-cost routing and classification | 128K tokens |
+| `gpt-4.1` | Stable production model for legacy GPT-4.1 deployments | 1M tokens |
 
 ### Example Output
 
@@ -267,7 +318,7 @@ async fn main() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
     
     let api_key = std::env::var("ANTHROPIC_API_KEY")?;
-    let model = AnthropicClient::new(AnthropicConfig::new(&api_key, "claude-sonnet-4-5-20250929"))?;
+    let model = AnthropicClient::new(AnthropicConfig::new(&api_key, "claude-sonnet-4-6"))?;
 
     let agent = LlmAgentBuilder::new("anthropic_assistant")
         .description("Anthropic-powered assistant")
@@ -284,8 +335,9 @@ async fn main() -> anyhow::Result<()> {
 
 | Model | Description | Context |
 |-------|-------------|---------|
-| `claude-opus-4-5-20251101` | Most capable for complex autonomous tasks | 200K tokens |
-| `claude-sonnet-4-5-20250929` | Balanced intelligence and cost (recommended) | 1M tokens |
+| `claude-opus-4-7` | Most capable GA model, adaptive thinking only | 1M tokens |
+| `claude-opus-4-6` | Previous flagship for complex autonomous tasks | 1M tokens |
+| `claude-sonnet-4-6` | Balanced intelligence and cost (recommended) | 1M tokens |
 | `claude-haiku-4-5-20251001` | Ultra-efficient for high-volume workloads | 200K tokens |
 | `claude-opus-4-20250514` | Hybrid model with extended thinking | 200K tokens |
 | `claude-sonnet-4-20250514` | Balanced model with extended thinking | 1M tokens |
@@ -446,7 +498,7 @@ let model: Arc<dyn adk_core::Llm> = Arc::new(
     // Pick one:
     // GeminiModel::new(&api_key, "gemini-2.5-flash")?
     // OpenAIClient::new(OpenAIConfig::new(&api_key, "gpt-5-mini"))?
-    // AnthropicClient::new(AnthropicConfig::new(&api_key, "claude-sonnet-4-5-20250929"))?
+    // AnthropicClient::new(AnthropicConfig::new(&api_key, "claude-sonnet-4-6"))?
     // DeepSeekClient::chat(&api_key)?
     // GroqClient::llama70b(&api_key)?
 );
@@ -461,23 +513,15 @@ let agent = LlmAgentBuilder::new("assistant")
 
 ## Examples
 
+Use cargo-adk to generate provider-specific projects with validated 0.8 dependencies:
+
 ```bash
-# Gemini (default)
-cargo run --example quickstart
-
-# OpenAI
-cargo run --example openai_basic --features openai
-
-# Anthropic
-cargo run --example anthropic_basic --features anthropic
-
-# DeepSeek
-cargo run --example deepseek_basic --features deepseek
-cargo run --example deepseek_reasoner --features deepseek  # Thinking mode
-
-# Groq
-cargo run --example groq_basic --features groq
+cargo adk new gemini_agent --provider gemini
+cargo adk new openai_agent --template openai
+cargo adk new anthropic_agent --provider anthropic
 ```
+
+The generated projects are compiled in CI by `scripts/check-cargo-adk-templates.sh`. The full example gallery is maintained in the [adk-playground](https://github.com/zavora-ai/adk-playground) repo.
 
 ---
 

@@ -15,10 +15,10 @@ Guardrails validate and transform agent inputs and outputs to ensure safety, com
 
 ```toml
 [dependencies]
-adk-guardrail = "0.3.0"
+adk-guardrail = "0.8.0"
 
 # For JSON schema validation
-adk-guardrail = { version = "0.3.0", features = ["schema"] }
+adk-guardrail = { version = "0.8.0", features = ["schema"] }
 ```
 
 ## Core Concepts
@@ -85,8 +85,11 @@ Block harmful content or enforce topic constraints:
 ```rust
 use adk_guardrail::ContentFilter;
 
-// Block harmful content patterns
+// Block harmful content patterns (developer-friendly: excludes "hack"/"exploit")
 let filter = ContentFilter::harmful_content();
+
+// Strict variant that also blocks "hack" and "exploit"
+let filter = ContentFilter::harmful_content_strict();
 
 // Block specific keywords
 let filter = ContentFilter::blocked_keywords(vec![
@@ -250,6 +253,8 @@ impl Guardrail for ProfanityFilter {
 
 Guardrails integrate with `LlmAgentBuilder`:
 
+Configured input guardrails run before model execution, and configured output guardrails run on generated responses before they are returned to the caller.
+
 ```rust
 use adk_agent::LlmAgentBuilder;
 use adk_guardrail::{GuardrailSet, ContentFilter, PiiRedactor};
@@ -298,14 +303,8 @@ Final Response
 ## Examples
 
 ```bash
-# Basic PII and content filtering
-cargo run --example guardrail_basic --features guardrails
-
-# JSON schema validation
-cargo run --example guardrail_schema --features guardrails
-
-# Full agent integration
-cargo run --example guardrail_agent --features guardrails
+cargo check -p adk-guardrail
+cargo check -p adk-rust --no-default-features --features guardrail
 ```
 
 ## Best Practices
