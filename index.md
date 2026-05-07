@@ -1,90 +1,92 @@
-# ADK-Rust Official Documentation
+# Sandboxed Code Execution
 
-Welcome to the official documentation for ADK-Rust (Agent Development Kit for Rust). This documentation provides comprehensive guides and references for building AI agents using the Rust implementation of the ADK framework.
+The `adk-sandbox` crate provides isolated code execution for ADK agents, with two levels of isolation:
 
-## Getting Started
+1. **Process isolation** — child processes with environment isolation and timeout enforcement
+2. **OS-level sandbox profiles** — kernel-level restrictions on filesystem, network, and process spawning
 
-- [Introduction](introduction.md) - Overview of ADK-Rust, its architecture, and key concepts
-- [Quickstart](quickstart.md) - Build your first agent in under 10 minutes
-- [A2UI Quickstart](quickstart-a2ui.md) - Emit A2UI JSONL and render it in React
+## Backends
 
-## Core
+| Backend | Isolation Level | Languages | Feature Flag |
+|---------|----------------|-----------|--------------|
+| `ProcessBackend` | Environment + timeout | Rust, Python, JS, TS, Command | `process` (default) |
+| `ProcessBackend` + sandbox | Kernel-level | Same as above | `process` + `sandbox-native` |
+| `WasmBackend` | Full (memory, fs, network) | WASM only | `wasm` |
 
-- [Core Types](core/core.md) - Fundamental types: Content, Part, Agent trait, Tool trait, contexts
-- [Runner](core/runner.md) - Agent execution runtime and configuration
+## OS Sandbox Profiles
 
-## Models
+OS-level sandbox enforcement restricts child processes at the kernel level. This goes beyond environment isolation — the OS itself blocks unauthorized filesystem access, network connections, and process spawning.
 
-- [Model Providers](models/providers.md) - LLM integrations: Gemini, OpenAI, Anthropic, DeepSeek, Groq, Ollama
-- [Ollama](models/ollama.md) - Local inference with Ollama
-- [mistral.rs Integration](models/mistralrs.md) - Native mistral.rs for high-performance local inference
+### Platform Support
 
-## Agents
+| Platform | Enforcer | How It Works |
+|----------|----------|-------------|
+| macOS | Seatbelt (`sandbox-exec`) | Syscall-level rules: "allow default, deny dangerous" |
+| Linux | bubblewrap (`bwrap`) | Filesystem namespace isolation (whitelist mounts) |
+| Windows | AppContainer | Token-based ACL restrictions |
 
-- [LlmAgent](agents/llm-agent.md) - The core agent type using Large Language Models
-- [Workflow Agents](agents/workflow-agents.md) - Deterministic agents: Sequential, Parallel, Loop
-- [Multi-Agent Systems](agents/multi-agent.md) - Building agent hierarchies with sub-agents
-- [Graph Agents](agents/graph-agents.md) - LangGraph-style workflow orchestration
-- [Realtime Agents](agents/realtime-agents.md) - Voice-enabled agents with OpenAI/Gemini
+### Quick Start
 
-## Tools
+```rust
+use adk_sandbox::{
+    ProcessBackend, ProcessConfig, SandboxBackend,
+    SandboxPolicyBuilder, get_enforcer,
+};
 
-- [Function Tools](tools/function-tools.md) - Create custom tools with async Rust functions
-- [Built-in Tools](tools/built-in-tools.md) - Pre-built tools like GoogleSearchTool
-- [MCP Tools](tools/mcp-tools.md) - Model Context Protocol integration
-- [Browser Tools](tools/browser-tools.md) - 46 WebDriver tools for web automation
-- [UI Tools](tools/ui-tools.md) - Dynamic UI generation with forms, cards, charts
-- [RAG](tools/rag.md) - Retrieval-Augmented Generation for knowledge base search
+// 1. Define what the sandboxed process can do
+let policy = SandboxPolicyBuilder::new()
+    .allow_read("/usr")           // Read system libraries
+    .allow_read_write("/tmp/work") // Write to work directory
+    .allow_process_spawn()         // Python needs to exec
+    // Network is denied by default
+    .env("PATH", "/usr/bin:/usr/local/bin")
+    .build();
 
-## Sessions & State
+// 2. Get the platform-appropriate enforcer
+let enforcer = get_enforcer()?;
 
-- [Sessions](sessions/sessions.md) - Session management and lifecycle
-- [State Management](sessions/state.md) - Managing conversation state with prefixes
+// 3. Create a sandboxed backend
+let backend = ProcessBackend::with_sandbox(
+    ProcessConfig::default(),
+    enforcer,
+    policy,
+);
 
-## Callbacks & Events
+// 4. Execute code — network is blocked, writes restricted
+let result = backend.execute(request).await?;
+```
 
-- [Callbacks](callbacks/callbacks.md) - Intercept and customize agent behavior
-- [Events](events/events.md) - Understanding the event system and conversation history
+### Feature Flags
 
-## Artifacts
+```toml
+[dependencies]
+# Auto-detect platform enforcer
+adk-sandbox = { version = "0.8.0", features = ["process", "sandbox-native"] }
 
-- [Artifacts](artifacts/artifacts.md) - Binary data storage and retrieval
+# Or pick a specific platform
+adk-sandbox = { version = "0.8.0", features = ["process", "sandbox-macos"] }
+adk-sandbox = { version = "0.8.0", features = ["process", "sandbox-linux"] }
+```
 
-## Observability
+### SandboxPolicy
 
-- [Telemetry](observability/telemetry.md) - Logging, tracing, and monitoring
+The policy defines what a sandboxed process is allowed to do:
 
-## Deployment
+| Field | Default | Description |
+|-------|---------|-------------|
+| `allowed_paths` | `[]` (deny all) | Filesystem paths with read-only or read-write access |
+| `allow_network` | `false` | Whether network access is permitted |
+| `allow_process_spawn` | `false` | Whether child process spawning is permitted |
+| `env` | `{}` | Environment variables for the sandboxed process |
 
-- [Launcher](deployment/launcher.md) - Running agents in console or server mode
-- [Server](deployment/server.md) - REST API and web UI integration
-- [A2A Protocol](deployment/a2a.md) - Agent-to-Agent communication
-- [Agentic Web Protocol](deployment/awp.md) - AWP protocol for agent-native web services
+### Platform Differences
 
-## Evaluation
+**macOS (Seatbelt):** Uses "allow default, deny dangerous" — starts with full access, then blocks network, file writes, and process spawning. A pure whitelist approach doesn't work because Python needs dozens of macOS-specific syscall categories at startup.
 
-- [Agent Evaluation](evaluation/evaluation.md) - Testing and validating agent behavior
+**Linux (bubblewrap):** Uses namespace-based whitelist — nothing exists by default, you mount only what's needed. Install with `apt install bubblewrap` or `dnf install bubblewrap`.
 
-## Security
+**Windows (AppContainer):** Uses token-based ACLs — the process runs with a restricted SID that has no access by default, then you grant ACLs on specific paths.
 
-- [Access Control](security/access-control.md) - Role-based permissions and audit logging
-- [Guardrails](security/guardrails.md) - PII redaction, content filtering, schema validation
-- [Memory](security/memory.md) - Long-term semantic memory for agents
-- [Payments and Commerce](security/payments.md) - Agentic commerce journeys, protocol support, and validation paths
+### Example
 
-## Studio
-
-- [ADK Studio](studio/studio.md) - Visual development environment for building agents
-- [Action Nodes](studio/action-nodes.md) - Non-LLM programmatic nodes for automation workflows
-- [Triggers](studio/triggers.md) - Webhook, schedule, and event triggers for workflows
-
-## Development
-
-- [Development Guidelines](development/development-guidelines.md) - Contributing guide and best practices
-- [Performance 0.8](development/performance-0-8.md) - Optimization release examples and adoption-focused validation
-
----
-
-## Validation Status
-
-Copy-paste Cargo commands and dependency snippets in the README and official docs are validated by `scripts/check-doc-examples.sh`. CI also checks cargo-adk scaffolds with `scripts/check-cargo-adk-templates.sh`, rejects duplicate example target names with `scripts/check-example-name-collisions.sh`, and compiles workspace examples with `cargo check --workspace --examples`.
+See [`examples/sandbox_agent/`](https://github.com/zavora-ai/adk-rust/tree/main/examples/sandbox_agent) for a full LLM-agent-driven example that executes Python code in a sandboxed environment with network access blocked by the OS kernel.

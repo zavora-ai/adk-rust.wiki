@@ -18,67 +18,67 @@ Welcome to the ADK-Rust documentation wiki. ADK-Rust is a production-ready Rust 
 - [Index](index)
 
 ### Agents
-- [LLM Agent](agents/llm-agent)
-- [Workflow Agents](agents/workflow-agents)
-- [Multi-Agent Systems](agents/multi-agent)
-- [Graph Agents](agents/graph-agents)
-- [Realtime Voice Agents](agents/realtime-agents)
-- [Desktop Audio](agents/desktop-audio)
+- [LLM Agent](llm-agent)
+- [Workflow Agents](workflow-agents)
+- [Multi-Agent Systems](multi-agent)
+- [Graph Agents](graph-agents)
+- [Realtime Voice Agents](realtime-agents)
+- [Desktop Audio](desktop-audio)
 
 ### Models
-- [Providers](models/providers)
-- [Anthropic](models/anthropic)
-- [OpenAI Responses API](models/openai-responses)
-- [Ollama (Local)](models/ollama)
-- [mistral.rs (Native)](models/mistralrs)
+- [Providers](providers)
+- [Anthropic](anthropic)
+- [OpenAI Responses API](openai-responses)
+- [Ollama (Local)](ollama)
+- [mistral.rs (Native)](mistralrs)
 
 ### Tools
-- [Function Tools](tools/function-tools)
-- [Built-in Tools](tools/built-in-tools)
-- [MCP Tools](tools/mcp-tools)
-- [Browser Tools](tools/browser-tools)
-- [RAG](tools/rag)
-- [UI Tools](tools/ui-tools)
-- [Code Execution](tools/code-execution)
+- [Function Tools](function-tools)
+- [Built-in Tools](built-in-tools)
+- [MCP Tools](mcp-tools)
+- [Browser Tools](browser-tools)
+- [RAG](rag)
+- [UI Tools](ui-tools)
+- [Code Execution](code-execution)
 
 ### Sessions & State
-- [Sessions](sessions/sessions)
-- [State](sessions/state)
-- [Context Compaction](sessions/context-compaction)
+- [Sessions](sessions)
+- [State](state)
+- [Context Compaction](context-compaction)
 
 ### Deployment
-- [Launcher](deployment/launcher)
-- [Server](deployment/server)
-- [A2A Protocol](deployment/a2a)
-- [AWP Protocol](deployment/awp)
+- [Launcher](launcher)
+- [Server](server)
+- [A2A Protocol](a2a)
+- [AWP Protocol](awp)
 
 ### Security
-- [Access Control](security/access-control)
-- [Guardrails](security/guardrails)
-- [Tool Authorization](security/tool-authorization)
-- [Memory Security](security/memory)
-- [Payments](security/payments)
+- [Access Control](access-control)
+- [Guardrails](guardrails)
+- [Tool Authorization](tool-authorization)
+- [Memory Security](memory)
+- [Payments](payments)
 
 ### Observability
-- [Telemetry](observability/telemetry)
+- [Telemetry](telemetry)
 
 ### Evaluation
-- [Evaluation](evaluation/evaluation)
+- [Evaluation](evaluation)
 
 ### Studio
-- [Studio](studio/studio)
-- [Action Nodes](studio/action-nodes)
-- [Triggers](studio/triggers)
+- [Studio](studio)
+- [Action Nodes](action-nodes)
+- [Triggers](triggers)
 
 ### Development
-- [Development Guidelines](development/development-guidelines)
-- [Performance (0.8)](development/performance-0-8)
+- [Development Guidelines](development-guidelines)
+- [Performance (0.8)](performance-0-8)
 
 ### Other
-- [Core](core/core)
-- [Runner](core/runner)
-- [Events](events/events)
-- [Artifacts](artifacts/artifacts)
-- [Callbacks](callbacks/callbacks)
-- [Sandbox](sandbox/index)
+- [Core](core)
+- [Runner](runner)
+- [Events](events)
+- [Artifacts](artifacts)
+- [Callbacks](callbacks)
+- [Sandbox](sandbox)
 - [A2UI Quickstart](quickstart-a2ui)
