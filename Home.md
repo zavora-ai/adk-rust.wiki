@@ -1,6 +1,6 @@
 # ADK-Rust Wiki
 
-> **v0.8.0** — Dependency diet, performance optimizations, new feature tiers.
+> **v0.8.2** — Enhanced Plugin System, Retry & Reflect, Memory Tools, OTel GenAI Semconv, ACP Server, Provider-Aware Schema Normalization.
 
 Welcome to the ADK-Rust documentation wiki. ADK-Rust is a production-ready Rust framework for building AI agents.
 
@@ -36,6 +36,8 @@ Welcome to the ADK-Rust documentation wiki. ADK-Rust is a production-ready Rust 
 - [Function Tools](function-tools)
 - [Built-in Tools](built-in-tools)
 - [MCP Tools](mcp-tools)
+- [Schema Normalization](schema-normalization)
+- [Memory Tools](memory-tools)
 - [Browser Tools](browser-tools)
 - [RAG](rag)
 - [UI Tools](ui-tools)
@@ -61,6 +63,9 @@ Welcome to the ADK-Rust documentation wiki. ADK-Rust is a production-ready Rust 
 
 ### Observability
 - [Telemetry](telemetry)
+- [Plugin System](plugin-system)
+- [Retry & Reflect](retry-reflect)
+- [ACP Server](acp-server)
 
 ### Evaluation
 - [Evaluation](evaluation)
